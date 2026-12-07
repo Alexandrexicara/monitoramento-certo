@@ -1,0 +1,39 @@
+workflows:
+  monitoramento-android-debug:
+    name: Monitoramento - Android APK (debug)
+    max_build_duration: 60
+    instance_type: linux_x2
+
+    environment:
+      vars:
+        ANDROID_PROJECT_DIR: mobile-monitor
+
+    scripts:
+      - name: Configure Android SDK
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/$ANDROID_PROJECT_DIR/local.properties"
+          test -d "$ANDROID_SDK_ROOT/platforms/android-35" || sdkmanager "platforms;android-35"
+          test -d "$ANDROID_SDK_ROOT/build-tools/35.0.0" || sdkmanager "build-tools;35.0.0"
+
+      - name: Ensure Gradle 8.10.2
+        script: |
+          if ! command -v gradle >/dev/null 2>&1 || ! gradle --version | grep -q "Gradle 8.10.2"; then
+            if [ -f "$HOME/.sdkman/bin/sdkman-init.sh" ]; then
+              source "$HOME/.sdkman/bin/sdkman-init.sh"
+              sdk install gradle 8.10.2
+              sdk use gradle 8.10.2
+            else
+              echo "Gradle 8.10.2 is unavailable and SDKMAN is not installed." >&2
+              exit 1
+            fi
+          fi
+          gradle --version
+
+      - name: Build Monitoramento debug APK
+        script: |
+          cd "$CM_BUILD_DIR/$ANDROID_PROJECT_DIR"
+          gradle --no-daemon --stacktrace assembleDebug
+
+    artifacts:
+      - mobile-monitor/app/build/outputs/apk/debug/*.apk
+      - mobile-monitor/app/build/outputs/apk/debug/output-metadata.json
