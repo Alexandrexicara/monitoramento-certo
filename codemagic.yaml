@@ -2,7 +2,7 @@ workflows:
   monitoramento-android-debug:
     name: Monitoramento - Android APK (debug)
     max_build_duration: 60
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
 
     environment:
       java: 17
@@ -23,7 +23,7 @@ workflows:
           if [ ! -d "$ANDROID_SDK_ROOT/build-tools/35.0.0" ]; then
             sdkmanager --install "build-tools;35.0.0"
           fi
-          sdkmanager --licenses
+          yes | sdkmanager --licenses
 
       - name: Install pinned Gradle
         script: |
