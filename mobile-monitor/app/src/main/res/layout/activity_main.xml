@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ASSISTPRO · MONITOR AVIAMASTERS" android:textSize="22sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Monitor móvel para leitura autorizada da tela. O APK não realiza apostas e não prevê rodadas." />
+        <EditText android:id="@+id/apiUrl" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:hint="Endereço da API" android:inputType="textUri" />
+        <EditText android:id="@+id/collectorToken" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Token do coletor" android:inputType="textPassword" />
+        <Button android:id="@+id/startCapture" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Autorizar captura da tela" />
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="Pronto para configurar." />
+    </LinearLayout>
+</ScrollView>

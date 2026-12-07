@@ -23,5 +23,7 @@ services:
         value: Alexandrexicara/monitoramento-certo
       - key: GITHUB_WORKFLOW
         value: build-assistpro-monitor.yml
+      - key: GITHUB_ANDROID_WORKFLOW
+        value: build-assistpro-apk.yml
       - key: WEB_ORIGIN
         sync: false

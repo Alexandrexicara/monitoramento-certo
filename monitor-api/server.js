@@ -40,6 +40,7 @@ const sessionSecret = process.env.ADMIN_SESSION_SECRET || "";
 const githubActionsToken = process.env.GITHUB_ACTIONS_TOKEN || "";
 const githubRepo = process.env.GITHUB_REPO || "Alexandrexicara/monitoramento-certo";
 const githubWorkflow = process.env.GITHUB_WORKFLOW || "build-assistpro-monitor.yml";
+const githubAndroidWorkflow = process.env.GITHUB_ANDROID_WORKFLOW || "build-assistpro-apk.yml";
 const memory = [];
 const collectorHits = new Map();
 const loginAttempts = new Map();
@@ -236,23 +237,29 @@ function githubRequestHeaders() {
   };
 }
 
-app.post("/api/admin/builds", requireAdmin, async (_q, s) => {
+function buildTarget(q) {
+  return q === "android" ? { workflow: githubAndroidWorkflow, artifact: "AssistPro-Monitor-Android" } : { workflow: githubWorkflow, artifact: "AssistPro-Monitor-Windows" };
+}
+
+app.post("/api/admin/builds", requireAdmin, async (q, s) => {
   if (!githubActionsToken) return s.status(503).json({ error: "github_actions_token_not_configured" });
+  const target = buildTarget(q.body?.target);
   try {
-    const response = await fetch(`https://api.github.com/repos/${githubRepo}/actions/workflows/${encodeURIComponent(githubWorkflow)}/dispatches`, {
+    const response = await fetch(`https://api.github.com/repos/${githubRepo}/actions/workflows/${encodeURIComponent(target.workflow)}/dispatches`, {
       method: "POST",
       headers: { ...githubRequestHeaders(), "Content-Type": "application/json", "User-Agent": "monitor-aviator-api" },
       body: JSON.stringify({ ref: "main" })
     });
     if (!response.ok) return s.status(502).json({ error: "github_dispatch_failed", status: response.status });
-    s.status(202).json({ ok: true, message: "windows_build_requested", workflow: githubWorkflow, repository: githubRepo });
+    s.status(202).json({ ok: true, message: target.artifact === "AssistPro-Monitor-Android" ? "android_build_requested" : "windows_build_requested", workflow: target.workflow, repository: githubRepo });
   } catch { s.status(502).json({ error: "github_unreachable" }); }
 });
 
-app.get("/api/admin/builds/latest", requireAdmin, async (_q, s) => {
+app.get("/api/admin/builds/latest", requireAdmin, async (q, s) => {
   if (!githubActionsToken) return s.status(503).json({ error: "github_actions_token_not_configured" });
+  const target = buildTarget(q.query.target);
   try {
-    const response = await fetch(`https://api.github.com/repos/${githubRepo}/actions/workflows/${encodeURIComponent(githubWorkflow)}/runs?branch=main&per_page=20`, {
+    const response = await fetch(`https://api.github.com/repos/${githubRepo}/actions/workflows/${encodeURIComponent(target.workflow)}/runs?branch=main&per_page=20`, {
       headers: { ...githubRequestHeaders(), "User-Agent": "monitor-aviator-api" }
     });
     if (!response.ok) return s.status(502).json({ error: "github_runs_read_failed", status: response.status });
@@ -266,10 +273,11 @@ app.get("/api/admin/builds/latest", requireAdmin, async (_q, s) => {
   } catch { s.status(502).json({ error: "github_unreachable" }); }
 });
 
-app.get("/api/admin/builds/artifact", requireAdmin, async (_q, s) => {
+app.get("/api/admin/builds/artifact", requireAdmin, async (q, s) => {
   if (!githubActionsToken) return s.status(503).json({ error: "github_actions_token_not_configured" });
+  const target = buildTarget(q.query.target);
   try {
-    const runsResponse = await fetch(`https://api.github.com/repos/${githubRepo}/actions/workflows/${encodeURIComponent(githubWorkflow)}/runs?branch=main&status=success&per_page=10`, {
+    const runsResponse = await fetch(`https://api.github.com/repos/${githubRepo}/actions/workflows/${encodeURIComponent(target.workflow)}/runs?branch=main&status=success&per_page=10`, {
       headers: { ...githubRequestHeaders(), "User-Agent": "monitor-aviator-api" }
     });
     if (!runsResponse.ok) return s.status(502).json({ error: "github_runs_read_failed", status: runsResponse.status });
@@ -281,14 +289,14 @@ app.get("/api/admin/builds/artifact", requireAdmin, async (_q, s) => {
     });
     if (!artifactsResponse.ok) return s.status(502).json({ error: "github_artifacts_read_failed", status: artifactsResponse.status });
     const artifacts = await artifactsResponse.json();
-    const artifact = artifacts.artifacts?.find(x => !x.expired && x.name === "AssistPro-Monitor-Windows") || artifacts.artifacts?.find(x => !x.expired);
+    const artifact = artifacts.artifacts?.find(x => !x.expired && x.name === target.artifact) || artifacts.artifacts?.find(x => !x.expired);
     if (!artifact) return s.status(404).json({ error: "windows_artifact_not_found" });
     const download = await fetch(`https://api.github.com/repos/${githubRepo}/actions/artifacts/${artifact.id}/zip`, {
       headers: { ...githubRequestHeaders(), "User-Agent": "monitor-aviator-api" }
     });
     if (!download.ok || !download.body) return s.status(502).json({ error: "github_artifact_download_failed", status: download.status });
     s.setHeader("Content-Type", "application/zip");
-    s.setHeader("Content-Disposition", 'attachment; filename="AssistPro-Monitor-Windows.zip"');
+    s.setHeader("Content-Disposition", `attachment; filename="${target.artifact}.zip"`);
     Readable.fromWeb(download.body).pipe(s);
   } catch { s.status(502).json({ error: "github_unreachable" }); }
 });
