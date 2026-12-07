@@ -20,6 +20,12 @@ No serviço da API, configure as variáveis:
 
 O coletor exige o mesmo `COLLECTOR_TOKEN` na tela de configuração. Não coloque esse valor em um repositório público nem compartilhe o token em capturas de tela. Se houver suspeita de vazamento, gere outro token e distribua-o somente para os coletores autorizados.
 
+## Botão de geração do Windows
+
+O painel administrativo possui o botão **Gerar AssistPro-Monitor.exe**. Ele solicita o workflow do GitHub Actions através da API do Render, acompanha o estado do build e baixa o artefato quando o runner Windows concluir.
+
+Para habilitar o botão, configure no Render a variável secreta `GITHUB_ACTIONS_TOKEN` com um token do GitHub que tenha permissão para executar workflows no repositório. O token fica somente no backend; nunca deve ser colocado no Netlify, no JavaScript do painel ou no aplicativo desktop. Também são configuradas `GITHUB_REPO` e `GITHUB_WORKFLOW` pelo `render.yaml`.
+
 ## Gerar EXE
 
 O GitHub Actions gera o pacote Windows em **Actions → Build AssistPro Monitor for Windows → Artifacts**. O ZIP contém o executável e dependências.

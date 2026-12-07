@@ -17,5 +17,11 @@ services:
         sync: false
       - key: ADMIN_SESSION_SECRET
         generateValue: true
+      - key: GITHUB_ACTIONS_TOKEN
+        sync: false
+      - key: GITHUB_REPO
+        value: Alexandrexicara/monitoramento-certo
+      - key: GITHUB_WORKFLOW
+        value: build-assistpro-monitor.yml
       - key: WEB_ORIGIN
         sync: false
