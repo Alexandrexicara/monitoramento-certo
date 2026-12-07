@@ -1,0 +1,16 @@
+{
+  "game": "Aviamasters",
+  "provider": "BGaming",
+  "source": "desktop:aviamasters:bgaming",
+  "mode": "visible-screen-ocr",
+  "multiplierPattern": "(?<![0-9])([0-9]{1,6}(?:[.,][0-9]{1,2})?)\\s*x",
+  "minimumOcrConfidence": 0.55,
+  "duplicateWindowSeconds": 1.8,
+  "maxMultiplier": 250,
+  "notes": [
+    "O perfil identifica o jogo e valida a faixa pública descrita pelo fornecedor.",
+    "A leitura deve ser feita somente na região visível do multiplicador/contador.",
+    "O perfil não prevê o resultado e não interage com apostas ou carteira.",
+    "Aviamasters possui mecânica própria com multiplicadores e foguetes; não deve ser tratado como UpVsDown."
+  ]
+}
